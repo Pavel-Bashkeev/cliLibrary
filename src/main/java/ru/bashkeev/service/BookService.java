@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.bashkeev.exception.ResourceNotFoundException;
 import ru.bashkeev.model.Book;
 import ru.bashkeev.model.Author;
 import ru.bashkeev.dto.BookDto;
@@ -17,14 +18,14 @@ import java.util.Optional;
 @Transactional
 public class BookService {
 
-    private final BookRepository bookRepository;
-    private final AuthorService authorService;
+    private final BookRepository    bookRepository;
+    private final AuthorService     authorService;
     private final ValidationService validationService;
 
     public BookService(BookRepository bookRepository, AuthorService authorService,
                        ValidationService validationService) {
-        this.bookRepository = bookRepository;
-        this.authorService = authorService;
+        this.bookRepository    = bookRepository;
+        this.authorService     = authorService;
         this.validationService = validationService;
     }
 
@@ -74,8 +75,14 @@ public class BookService {
         return bookRepository.findByAuthorNameContainingIgnoreCase(authorName.trim(), pageable);
     }
 
+
     public Optional<Book> findBookById(Long id) {
         return bookRepository.findById(id);
+    }
+
+    public Book getBookById(Long id) {
+        return findBookById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Книга", id));
     }
 
     public Page<Book> findAllBooks(Pageable pageable) {
@@ -84,8 +91,24 @@ public class BookService {
 
     public void deleteBook(Long id) {
         Book book = bookRepository.findById(id)
-                .orElseThrow(() -> new ValidationException("Книга с ID " + id + " не найдена"));
+                .orElseThrow(() -> new ResourceNotFoundException("Книга с ID " + id + " не найдена"));
 
         bookRepository.delete(book);
+    }
+
+    public List<Book> findBooksByTitle(String title) {
+        if (title == null || title.trim().isEmpty()) {
+            throw new ValidationException("Название книги для поиска не может быть пустым");
+        }
+
+        return bookRepository.findByTitleContainingIgnoreCase(title.trim());
+    }
+
+    public Page<Book> findBooksByTitle(String title, Pageable pageable) {
+        if (title == null || title.trim().isEmpty()) {
+            throw new ValidationException("Название книги для поиска не может быть пустым");
+        }
+
+        return bookRepository.findByTitleContainingIgnoreCase(title, pageable);
     }
 }

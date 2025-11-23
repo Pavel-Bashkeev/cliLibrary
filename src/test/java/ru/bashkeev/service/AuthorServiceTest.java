@@ -6,6 +6,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.bashkeev.dto.AuthorDto;
+import ru.bashkeev.exception.ResourceNotFoundException;
 import ru.bashkeev.exception.ValidationException;
 import ru.bashkeev.model.Author;
 import ru.bashkeev.repository.AuthorRepository;
@@ -110,7 +111,7 @@ class AuthorServiceTest {
         Long authorId = 999L;
         when(authorRepository.findById(authorId)).thenReturn(Optional.empty());
 
-        ValidationException exception = assertThrows(ValidationException.class,
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class,
                 () -> authorService.deleteAuthor(authorId));
 
         assertEquals("Автор с ID 999 не найден", exception.getMessage());
