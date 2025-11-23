@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import ru.bashkeev.dto.BookDto;
+import ru.bashkeev.exception.ResourceNotFoundException;
 import ru.bashkeev.exception.ValidationException;
 import ru.bashkeev.model.Author;
 import ru.bashkeev.model.Book;
@@ -121,7 +122,7 @@ class BookServiceTest {
         Long bookId = 999L;
         when(bookRepository.findById(bookId)).thenReturn(Optional.empty());
 
-        ValidationException exception = assertThrows(ValidationException.class,
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class,
                 () -> bookService.deleteBook(bookId));
 
         assertEquals("Книга с ID 999 не найдена", exception.getMessage());

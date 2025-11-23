@@ -22,7 +22,7 @@ public interface AuthorRepository extends JpaRepository<Author, Long> {
     @Query("SELECT a FROM Author a LEFT JOIN FETCH a.books")
     List<Author> findAllWithBooks();
 
-    @Query("SELECT a FROM Author a LEFT JOIN FETCH a.books")
+    @Query("SELECT a FROM Author a")
     Page<Author> findAllWithBooks(Pageable pageable);
 
     @Query("SELECT DISTINCT a FROM Author a LEFT JOIN FETCH a.books " +

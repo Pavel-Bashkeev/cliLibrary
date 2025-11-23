@@ -18,11 +18,11 @@ import java.util.List;
 public class LibraryService {
 
     private final AuthorService authorService;
-    private final BookService bookService;
+    private final BookService   bookService;
 
     public LibraryService(AuthorService authorService, BookService bookService) {
         this.authorService = authorService;
-        this.bookService = bookService;
+        this.bookService   = bookService;
     }
 
     public Book createBook(String title, Integer publishYear, String authorName) {
@@ -33,6 +33,15 @@ public class LibraryService {
     public Page<Book> findAllBooks(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return bookService.findAllBooks(pageable);
+    }
+
+    public List<Book> findBooksByTitle(String title) {
+        return bookService.findBooksByTitle(title);
+    }
+
+    public Page<Book> findBooksByTitle(String title, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return bookService.findBooksByTitle(title, pageable);
     }
 
     public List<Book> findBooksByAuthorName(String authorName) {
@@ -67,12 +76,10 @@ public class LibraryService {
     }
 
     public Book findBookById(Long id) {
-        return bookService.findBookById(id)
-                .orElseThrow(() -> new ValidationException("Книга с ID " + id + " не найдена"));
+        return bookService.getBookById(id);
     }
 
     public Author findAuthorById(Long id) {
-        return authorService.findAuthorById(id)
-                .orElseThrow(() -> new ValidationException("Автор с ID " + id + " не найдена"));
+        return authorService.getAuthorById(id);
     }
 }
